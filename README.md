@@ -27,6 +27,8 @@ The original Streamlit version is also on [Streamlit Cloud](https://youtube-rag-
 
 ## 🏗️ Project Architecture
 
+![YouTube RAG Chatbot architecture](docs/architecture.png)
+
 ```text
 User enters YouTube URL
         |
