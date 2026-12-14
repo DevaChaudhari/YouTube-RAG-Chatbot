@@ -1,5 +1,15 @@
+# Secrets
 .env
+k8s/secret.yaml
+
+# Python
 venv/
+.venv/
 __pycache__/
 *.pyc
-k8s/secret.yaml
+
+# Editors and OS
+.vscode/
+.vs/
+.DS_Store
+Thumbs.db

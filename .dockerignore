@@ -1,7 +1,15 @@
+# The root Dockerfile builds the Streamlit app only
 .env
 venv/
+.venv/
 __pycache__/
 *.pyc
 .git/
 .github/
 .streamlit/
+backend/
+web/
+deploy/
+k8s/
+scripts/
+*.md

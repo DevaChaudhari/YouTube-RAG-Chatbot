@@ -1,0 +1,11 @@
+# Dependencies for the web API (api.py). Same as requirements.txt without Streamlit.
+youtube-transcript-api
+langchain
+langchain-community
+langchain-core
+langchain-google-genai
+faiss-cpu
+python-dotenv
+requests
+fastapi
+uvicorn

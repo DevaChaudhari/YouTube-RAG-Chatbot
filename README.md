@@ -19,6 +19,7 @@ The application extracts YouTube transcripts, processes them into semantic chunk
 - 🐳 Dockerized application
 - ☸️ Kubernetes deployment configuration
 - ⚙️ GitHub Actions CI workflow
+- ☁️ FastAPI backend and static web page for AWS Lambda and Amplify
 - 🌐 Live deployment on Streamlit Cloud
 
 ## 🏗️ Project Architecture
@@ -67,21 +68,43 @@ Generate context-aware answer using Gemini LLM
 ```text
 YouTube-RAG-Chatbot/
 │
-├── app.py
-├── main.py
-├── requirements.txt
-├── Dockerfile
-├── README.md
-├── .dockerignore
-├── .gitignore
+├── app.py                    # Streamlit app (entry point for Streamlit Cloud)
+├── requirements.txt          # Dependencies for the Streamlit app
+├── Dockerfile                # Container image for the Streamlit app
+│
+├── backend/                  # REST API used by the AWS deployment
+│   ├── api.py                # FastAPI app: GET /health, POST /ask
+│   ├── rag_pipeline.py       # Transcript -> chunks -> FAISS -> Gemini answer
+│   ├── requirements.txt
+│   └── Dockerfile            # AWS Lambda container image
+│
+├── web/                      # Static web page that calls the API
+│   ├── index.html
+│   ├── style.css
+│   ├── app.js
+│   └── config.js             # API address (replaced at deploy time)
+│
+├── deploy/
+│   └── aws/
+│       ├── template.yaml     # CloudFormation: Lambda, Function URL, Amplify
+│       └── deploy.sh         # One-command deployment
 │
 ├── k8s/
 │   ├── deployment.yaml
 │   └── service.yaml
 │
-└── .github/
-    └── workflows/
-        └── ci.yml
+├── scripts/
+│   └── cli_demo.py           # Command-line demo of the RAG pipeline
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
+├── .env.example
+├── .dockerignore
+├── .gitignore
+├── LICENSE
+└── README.md
 ```
 
 ## ⚙️ Installation
@@ -117,7 +140,7 @@ pip install -r requirements.txt
 
 ## 🔐 Environment Variables
 
-Create a `.env` file in the project root:
+Copy `.env.example` to `.env` in the project root and add your Gemini API key:
 
 ```env
 GOOGLE_API_KEY="your_api_key_here"
@@ -132,6 +155,27 @@ streamlit run app.py
 ```
 
 Then open the local URL shown in the terminal.
+
+### Run the API and web page
+
+The same pipeline is also available as a REST API with a static web page.
+
+```bash
+pip install -r backend/requirements.txt
+cd backend
+uvicorn api:app --reload
+```
+
+In a second terminal, serve the page and open `http://localhost:5500`:
+
+```bash
+python -m http.server 5500 --directory web
+```
+
+| Method | Path      | Body                                  | Result                              |
+|--------|-----------|---------------------------------------|-------------------------------------|
+| GET    | `/health` | none                                  | API status                          |
+| POST   | `/ask`    | `{"video_url": "...", "question": "..."}` | Answer, video title and channel |
 
 ## 🐳 Docker Usage
 
@@ -175,6 +219,25 @@ kubectl get pods
 kubectl get svc
 ```
 
+## ☁️ AWS Deployment
+
+The API and web page can be deployed to AWS with one command. Nothing runs when the app is idle, so the cost stays close to zero.
+
+| Part     | AWS service                                   |
+|----------|-----------------------------------------------|
+| API      | Lambda (container image) with a Function URL  |
+| Web page | Amplify Hosting                               |
+| Image    | Elastic Container Registry                    |
+| Logs     | CloudWatch Logs                               |
+
+Requirements: AWS CLI (configured), Docker, Python and Git Bash on Windows.
+
+```bash
+GOOGLE_API_KEY="your_api_key_here" ./deploy/aws/deploy.sh
+```
+
+The script builds the image from `backend/`, creates or updates the CloudFormation stack in `deploy/aws/template.yaml`, uploads `web/` to Amplify and prints the site and API addresses.
+
 ## ⚙️ CI/CD
 
 This project includes a GitHub Actions workflow that runs on pushes and pull requests to the `main` branch.
@@ -184,7 +247,7 @@ The workflow:
 - Checks out the repository
 - Sets up Python 3.11
 - Installs project dependencies
-- Validates Python syntax for `app.py` and `main.py`
+- Validates Python syntax for the Streamlit app, the API and the demo script
 
 ## 💡 Usage
 
@@ -227,4 +290,4 @@ GitHub: [@DevaChaudhari](https://github.com/DevaChaudhari)
 
 ## 📄 License
 
-This project is open source and available under the MIT License.
+This project is open source and available under the [MIT License](LICENSE).

@@ -1,0 +1,119 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: YouTube RAG Chatbot - Lambda backend (container image, Function URL) and an Amplify static site
+
+# Pay-per-use: no load balancer and no always-on container. Idle costs nothing; requests run
+# inside Lambda's always-free allowance (400,000 GB-seconds a month).
+
+Parameters:
+  ImageUri:
+    Type: String
+    Description: Full ECR image URI including tag
+  GoogleApiKey:
+    Type: String
+    NoEcho: true
+    Description: Gemini API key
+  MemorySize:
+    Type: Number
+    Default: 1024
+    MinValue: 512
+    MaxValue: 10240
+    Description: MB of memory. More memory also gives more CPU.
+
+Resources:
+  # The static page in web/. Files are uploaded by deploy.sh (manual deployment, no repo link).
+  Site:
+    Type: AWS::Amplify::App
+    Properties:
+      Name: !Ref AWS::StackName
+      Platform: WEB
+      CustomHeaders: |
+        customHeaders:
+          - pattern: '**/*'
+            headers:
+              - key: X-Content-Type-Options
+                value: nosniff
+              - key: X-Frame-Options
+                value: DENY
+              - key: Referrer-Policy
+                value: strict-origin-when-cross-origin
+
+  SiteBranch:
+    Type: AWS::Amplify::Branch
+    Properties:
+      AppId: !GetAtt Site.AppId
+      BranchName: main
+      Stage: PRODUCTION
+
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}"
+      RetentionInDays: 7
+
+  ExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+
+  Function:
+    Type: AWS::Lambda::Function
+    DependsOn: LogGroup
+    Properties:
+      FunctionName: !Ref AWS::StackName
+      PackageType: Image
+      Code:
+        ImageUri: !Ref ImageUri
+      Architectures: [x86_64]
+      Role: !GetAtt ExecutionRole.Arn
+      MemorySize: !Ref MemorySize
+      Timeout: 180 # long videos need many embedding calls
+      LoggingConfig:
+        LogGroup: !Ref LogGroup
+      Environment:
+        Variables:
+          # Stored encrypted with the AWS-managed key. Secrets Manager would add $0.40/month.
+          GOOGLE_API_KEY: !Ref GoogleApiKey
+          # Only the Amplify site may call the API from a browser.
+          ALLOWED_ORIGINS: !Sub "https://main.${Site.DefaultDomain}"
+
+  FunctionUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt Function.Arn
+      AuthType: NONE
+      InvokeMode: BUFFERED
+      # No Cors block here: FastAPI's CORSMiddleware already sets the headers.
+
+  # A public Function URL needs both permissions, each limited to calls that come through the URL.
+  UrlInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Function
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  FunctionInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Function
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  ApiUrl:
+    Description: HTTPS URL of the API (ends with a slash)
+    Value: !GetAtt FunctionUrl.FunctionUrl
+  SiteUrl:
+    Description: Public URL of the web page
+    Value: !Sub "https://main.${Site.DefaultDomain}"
+  SiteAppId:
+    Value: !GetAtt Site.AppId

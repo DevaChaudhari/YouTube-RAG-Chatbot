@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube RAG Chatbot</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎥</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <h1>🎥 YouTube RAG Chatbot</h1>
+      <p>Ask focused questions from YouTube transcripts with Gemini-powered retrieval.</p>
+    </header>
+
+    <div class="layout">
+      <section>
+        <form id="ask-form" class="panel">
+          <label for="video-url">YouTube video URL</label>
+          <input id="video-url" type="text" inputmode="url" autocomplete="off" required
+                 placeholder="https://www.youtube.com/watch?v=...">
+
+          <label for="question">Question</label>
+          <input id="question" type="text" autocomplete="off" required maxlength="1000"
+                 placeholder="Example: What is this video about?">
+
+          <button id="submit" type="submit">Get Answer</button>
+        </form>
+
+        <p id="status" class="status" role="status" hidden></p>
+        <p id="error" class="error" role="alert" hidden></p>
+
+        <article id="answer-card" class="answer-card" hidden>
+          <div class="muted">Answer</div>
+          <div id="answer" class="answer"></div>
+        </article>
+
+        <section id="details" class="panel details" hidden>
+          <h2>Video Details</h2>
+          <p><strong>Title:</strong> <span id="video-title"></span></p>
+          <p><strong>Channel:</strong> <span id="video-channel"></span></p>
+          <p><strong>Video ID:</strong> <span id="video-id"></span></p>
+        </section>
+      </section>
+
+      <aside>
+        <h2>Try Asking</h2>
+        <ul id="examples" class="examples">
+          <li><button type="button">Who is the YouTuber?</button></li>
+          <li><button type="button">Summarize the video.</button></li>
+          <li><button type="button">What are the main points?</button></li>
+          <li><button type="button">What does the speaker recommend?</button></li>
+        </ul>
+
+        <h2>Pipeline</h2>
+        <ol class="pipeline">
+          <li>Fetch video metadata</li>
+          <li>Load transcript</li>
+          <li>Build FAISS index</li>
+          <li>Answer with Gemini</li>
+        </ol>
+      </aside>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

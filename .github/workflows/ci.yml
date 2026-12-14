@@ -28,4 +28,4 @@ jobs:
 
       - name: Check Python syntax
         run: |
-          python -m py_compile app.py main.py
+          python -m py_compile app.py scripts/cli_demo.py backend/api.py backend/rag_pipeline.py
