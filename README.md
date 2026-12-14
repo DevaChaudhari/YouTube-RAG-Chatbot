@@ -6,7 +6,9 @@ The application extracts YouTube transcripts, processes them into semantic chunk
 
 ## 🚀 Live Demo
 
-🔗 [Open Live App](https://youtube-rag-chatbot-fq8fy6zy9vw2ohypqiztit.streamlit.app/)
+🔗 [Open Live App](https://main.d1w8yip6y8rfuf.amplifyapp.com/) (hosted on AWS: Lambda and Amplify)
+
+The original Streamlit version is also on [Streamlit Cloud](https://youtube-rag-chatbot-fq8fy6zy9vw2ohypqiztit.streamlit.app/).
 
 ## 📌 Features
 
@@ -20,7 +22,8 @@ The application extracts YouTube transcripts, processes them into semantic chunk
 - ☸️ Kubernetes deployment configuration
 - ⚙️ GitHub Actions CI workflow
 - ☁️ FastAPI backend and static web page for AWS Lambda and Amplify
-- 🌐 Live deployment on Streamlit Cloud
+- 🌐 Live deployment on AWS (Lambda and Amplify) and on Streamlit Cloud
+- 🎬 Falls back to Gemini video understanding when YouTube refuses transcript requests from cloud servers
 
 ## 🏗️ Project Architecture
 
@@ -61,7 +64,7 @@ Generate context-aware answer using Gemini LLM
 - Dockerized the application for consistent development and deployment environments.
 - Added Kubernetes deployment and service configuration for cloud-native readiness.
 - Implemented CI/CD automation for streamlined build, testing, and deployment workflows.
-- Deployed the project as a live public application on Streamlit Cloud.
+- Deployed the project as a live public application on AWS (Lambda and Amplify) and on Streamlit Cloud.
 
 ## 📂 Project Structure
 
@@ -236,6 +239,8 @@ Requirements: AWS CLI (configured), Docker, Python and Git Bash on Windows.
 GOOGLE_API_KEY="your_api_key_here" ./deploy/aws/deploy.sh
 ```
 
+YouTube refuses transcript requests from most cloud servers. When that happens on AWS, the API gives the YouTube video straight to Gemini, which answers from the video itself, so the live app keeps working.
+
 The script builds the image from `backend/`, creates or updates the CloudFormation stack in `deploy/aws/template.yaml`, uploads `web/` to Amplify and prints the site and API addresses.
 
 ## ⚙️ CI/CD
@@ -279,7 +284,7 @@ Example questions:
 
 ## 🔗 Links
 
-- 🌐 **Live App:** [YouTube RAG Chatbot](https://youtube-rag-chatbot-fq8fy6zy9vw2ohypqiztit.streamlit.app/)
+- 🌐 **Live App:** [YouTube RAG Chatbot](https://main.d1w8yip6y8rfuf.amplifyapp.com/)
 - 💻 **GitHub Repository:** [DevaChaudhari/YouTube-RAG-Chatbot](https://github.com/DevaChaudhari/YouTube-RAG-Chatbot)
 
 ## 👨‍💻 Author
