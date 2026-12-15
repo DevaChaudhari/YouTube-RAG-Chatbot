@@ -289,7 +289,7 @@ Example questions:
 
 ## 👨‍💻 Author
 
-**Deva Chaudhari**
+**Devendra Chaudhari**
 
 GitHub: [@DevaChaudhari](https://github.com/DevaChaudhari)
 
