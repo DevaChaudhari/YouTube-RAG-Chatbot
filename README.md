@@ -8,8 +8,6 @@ The application extracts YouTube transcripts, processes them into semantic chunk
 
 🔗 [Open Live App](https://main.d1w8yip6y8rfuf.amplifyapp.com/) (hosted on AWS: Lambda and Amplify)
 
-The original Streamlit version is also on [Streamlit Cloud](https://youtube-rag-chatbot-fq8fy6zy9vw2ohypqiztit.streamlit.app/).
-
 ## 📌 Features
 
 - 🎥 YouTube transcript extraction
@@ -22,7 +20,7 @@ The original Streamlit version is also on [Streamlit Cloud](https://youtube-rag-
 - ☸️ Kubernetes deployment configuration
 - ⚙️ GitHub Actions CI workflow
 - ☁️ FastAPI backend and static web page for AWS Lambda and Amplify
-- 🌐 Live deployment on AWS (Lambda and Amplify) and on Streamlit Cloud
+- 🌐 Live deployment on AWS (Lambda and Amplify)
 - 🎬 Falls back to Gemini video understanding when YouTube refuses transcript requests from cloud servers
 
 ## 🏗️ Project Architecture
@@ -66,14 +64,14 @@ Generate context-aware answer using Gemini LLM
 - Dockerized the application for consistent development and deployment environments.
 - Added Kubernetes deployment and service configuration for cloud-native readiness.
 - Implemented CI/CD automation for streamlined build, testing, and deployment workflows.
-- Deployed the project as a live public application on AWS (Lambda and Amplify) and on Streamlit Cloud.
+- Deployed the project as a live public application on AWS (Lambda and Amplify).
 
 ## 📂 Project Structure
 
 ```text
 YouTube-RAG-Chatbot/
 │
-├── app.py                    # Streamlit app (entry point for Streamlit Cloud)
+├── app.py                    # Streamlit app (Streamlit version, for local runs)
 ├── requirements.txt          # Dependencies for the Streamlit app
 ├── Dockerfile                # Container image for the Streamlit app
 │
